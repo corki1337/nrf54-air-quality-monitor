@@ -28,3 +28,38 @@
 		mode = <0>;
 	};
 };
+
+&mx25r64 {
+	status = "disabled";
+};
+
+/ {
+	chosen {
+		zephyr,display = &epapier;
+	};
+	mipi_dbi {
+		compatible = "zephyr,mipi-dbi-spi";
+		spi-dev = <&spi00>;
+		dc-gpios = <&gpio2 8 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		epapier: ssd16xxfb@0 {
+			compatible = "solomon,ssd1680";
+			reg = <0>;
+			mipi-max-frequency = <4000000>;
+			width = <296>;
+			height = <136>;
+			busy-gpios = <&gpio2 6 GPIO_ACTIVE_HIGH>;
+			tssv = <0x80>;
+
+			full {
+				border-waveform = <0x05>;
+			};
+
+			partial {
+				border-waveform = <0x3c>;
+			};
+		};
+	};
+};
