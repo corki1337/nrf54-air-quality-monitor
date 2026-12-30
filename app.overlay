@@ -49,6 +49,8 @@
 			reg = <0>;
 			mipi-max-frequency = <4000000>;
 			width = <296>;
+			/* Panel is 128 px high but wired to S8-S135, so 136 makes the driver
+ 			* clear all visible lines. Upstream fix: zephyr PR #131214 */
 			height = <136>;
 			busy-gpios = <&gpio2 6 GPIO_ACTIVE_HIGH>;
 			tssv = <0x80>;
