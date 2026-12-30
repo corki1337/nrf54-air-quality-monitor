@@ -3,6 +3,8 @@
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/logging/log.h>
 
+#include "ui.h"
+
 
 LOG_MODULE_REGISTER(air_quality_sensor);
 
@@ -19,8 +21,12 @@ int main(void)
                 return 0;
         }
 
+        if(ui_init() != 0){
+                return 0;
+        }
+
         while(1){
-                k_sleep(K_SECONDS(5));
+                k_sleep(K_SECONDS(180));
 
                 err = sensor_sample_fetch(scd41);
 
@@ -51,6 +57,10 @@ int main(void)
                 LOG_INF("CO2: %d ppm", co2.val1);
                 LOG_INF("Temperature: %d.%02d C", temp.val1, temp.val2 / 10000);
                 LOG_INF("Humidity: %d %%", hum.val1);
+
+                if(ui_show(&co2, &temp, &hum) != 0){
+                        continue;
+                }
         }
 
         return 0;
