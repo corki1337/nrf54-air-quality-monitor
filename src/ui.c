@@ -38,6 +38,9 @@ int ui_show(const struct sensor_value *co2,
             const struct sensor_value *hum){
     
     int err;
+    static uint8_t refresh_cnt = 0;
+    bool blanking_on = false;
+
     char text[20] = {0};
 
     err = cfb_framebuffer_clear(display, false);
@@ -66,16 +69,27 @@ int ui_show(const struct sensor_value *co2,
     }
 
 
-
+    if(++refresh_cnt >= 5){
+        err = display_blanking_on(display);
+        if(err != 0){
+            LOG_ERR("CFB blanking on error: %d", err);
+            return err;
+        }
+        blanking_on = true;
+    }
     err = cfb_framebuffer_finalize(display);
     if(err != 0){
         LOG_ERR("CFB display error: %d", err);
         return err;
     }
-
-
-
-
+    if(blanking_on){
+        err = display_blanking_off(display);
+        if(err != 0){
+            LOG_ERR("CFB blanking off error: %d", err);
+            return err;
+        }
+        refresh_cnt = 0;
+    }
 
     return 0;
 }
