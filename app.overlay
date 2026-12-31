@@ -25,7 +25,7 @@
 	scd41: scd41@62 {
 		compatible = "sensirion,scd41";
 		reg = <0x62>;
-		mode = <0>;
+		mode = <2>;
 	};
 };
 

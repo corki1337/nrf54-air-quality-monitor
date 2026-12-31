@@ -1,5 +1,4 @@
 
-#include <zephyr/device.h>
 #include <zephyr/display/cfb.h>
 #include <zephyr/logging/log.h>
 #include <stdio.h>
@@ -33,9 +32,7 @@ int ui_init(void){
     return 0;
 }
 
-int ui_show(const struct sensor_value *co2,
-            const struct sensor_value *temp,
-            const struct sensor_value *hum){
+int ui_show(const air_sample_t *sample){
     
     int err;
     static uint8_t refresh_cnt = 0;
@@ -49,19 +46,19 @@ int ui_show(const struct sensor_value *co2,
         return err;
     }
 
-    snprintf(text, sizeof(text), "CO2: %d ppm", co2->val1);
+    snprintf(text, sizeof(text), "CO2: %d ppm", sample->co2);
     err = cfb_print(display, text, 0, 0);
     if(err != 0){
         LOG_ERR("CFB print error: %d", err);
         return err;
     }
-    snprintf(text, sizeof(text), "Temp: %d.%02d C", temp->val1, temp->val2 / 10000);
+    snprintf(text, sizeof(text), "Temp: %d.%02d C", sample->temperature / 100, sample->temperature % 100);
     err = cfb_print(display, text, 0, 40);
     if(err != 0){
         LOG_ERR("CFB print error: %d", err);
         return err;
     }
-    snprintf(text, sizeof(text), "Hum: %d %%", hum->val1);
+    snprintf(text, sizeof(text), "Hum: %d %%", sample->humidity);
     err = cfb_print(display, text, 0, 80);
     if(err != 0){
         LOG_ERR("CFB print error: %d", err);
